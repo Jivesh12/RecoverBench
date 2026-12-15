@@ -1,0 +1,8 @@
+FROM ubuntu:22.04
+ARG PX4_TAG
+ENV DEBIAN_FRONTEND=noninteractive HEADLESS=1
+RUN apt-get update && apt-get install -y git sudo lsb-release wget
+RUN git clone --depth 1 --branch ${PX4_TAG} --recursive https://github.com/PX4/PX4-Autopilot.git /px4
+WORKDIR /px4
+RUN bash ./Tools/setup/ubuntu.sh --no-nuttx
+RUN make px4_sitl_default
