@@ -1,0 +1,3 @@
+FROM rb-px4
+RUN pip3 install "mavsdk<4" pandas pyarrow
+WORKDIR /work
