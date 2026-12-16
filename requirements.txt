@@ -24,6 +24,7 @@ pymavlink==2.4.50
 pytest==9.2.0
 python-dateutil==4.0.0
 python-discovery==1.9.14
+pyulog==1.4.0
 PyYAML==6.0.5
 ruff==0.17.7
 scipy==1.18.1
