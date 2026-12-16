@@ -4,7 +4,7 @@ Status: partly filled from the documentation. TODO means not yet verified.
 
 | Fault | PX4 behavior and parameters | ArduPilot Copter behavior and parameters |
 | --- | --- | --- |
-| GPS loss | TODO (read the position-loss section of the PX4 safety page) | EKF failsafe: two of three variances above FS_THR... see FS_EKF_THRESH for 1 s; FS_EKF_ACTION default 1 = Land in GPS modes |
+| GPS loss | TODO (read the position-loss section of the PX4 safety page) | EKF failsafe: two of three variances above FS_EKF_THRESH for 1 s; FS_EKF_ACTION default 1 = Land in GPS modes |
 | Battery low | COM_LOW_BAT_ACT sets the action; BAT_LOW_THR the warning level; defaults TODO | BATT_LOW_MAH threshold; BATT_FS_LOW_ACT (0 = none); BATT_FS_CRT_ACT for critical |
 | RC loss | TODO | FS_THR_ENABLE: disabled, land, RTL or SmartRTL; stays in failsafe if signal returns |
 | Datalink or GCS loss | TODO | FS_GCS_ENABLE; triggers after 5 s without GCS; inactive if no GCS ever connected |
