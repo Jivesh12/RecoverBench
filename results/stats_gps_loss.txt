@@ -1,0 +1,29 @@
+Seeds: 30   strategies: ['land_now', 'native']
+
+failure rate native   : 4/30 = 0.13  (Wilson 95% 0.05-0.30)
+failure rate land_now : 0/30 = 0.00  (Wilson 95% -0.00-0.11)
+discordant seeds: native fails only=4, land_now fails only=0
+
+time_to_ground_s  (n=29 paired seeds, both completed)
+  native: 50.6 +/- 6.3   land_now: 45.3 +/- 6.1
+  paired diff (native-land_now): 5.30 s, bootstrap 95% CI [5.06, 5.48]
+  Cliff's delta: 0.45   Mann-Whitney p=0.0035
+
+Holm-adjusted p-values:
+  time_to_ground (Wilcoxon): raw=3.73e-09  adjusted=7.45e-09
+  failure (exact McNemar): raw=0.125  adjusted=0.125
+
+native failure seeds: [12, 18, 19, 30]
+failures:
+       alt_at_fault_m  t_inj_sim  peak_down_ms  impact_speed_ms  end_offset_m
+seed                                                                        
+12             28.69      64.68          6.97             0.66        133.74
+18             31.00      67.50          0.76              NaN        126.34
+19             31.25      66.09          5.87             0.67        161.98
+30             28.56      61.88          5.99             0.67         92.32
+others (mean):
+ alt_at_fault_m      33.39
+t_inj_sim           70.90
+peak_down_ms         1.29
+impact_speed_ms      0.67
+end_offset_m       129.18

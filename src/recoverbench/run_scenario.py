@@ -21,9 +21,15 @@ async def fly_square(drone, s, spec, home):
     await drone.action.land()
 
 
-async def fault_task(drone, spec, ev, t0, mission):
+async def fault_task(drone, s, spec, ev, t0, mission):
     k = spec["speed_factor"]
-    await asyncio.sleep(spec["t_inject_s"] / k)
+    target = spec["t_inject_s"] * spec["speed_ms"]
+    travelled, prev = 0.0, (s["lat"], s["lon"])
+    while travelled < target:
+        await asyncio.sleep(0.1)
+        cur = (s["lat"], s["lon"])
+        travelled += horiz_dist(prev[0], prev[1], cur[0], cur[1])
+        prev = cur
     ev["inject_wall"] = time.monotonic() - t0
     if spec["fault_type"] != "none":
         try:
@@ -76,7 +82,7 @@ async def run(spec):
                 ev["mission_error"] = repr(task.exception())
 
         mission.add_done_callback(note)
-        fault = asyncio.create_task(fault_task(drone, spec, ev, t0, mission))
+        fault = asyncio.create_task(fault_task(drone, s, spec, ev, t0, mission))
 
         deadline = t_start + spec["timeout_s"] / k
         while not s.get("armed") is False:

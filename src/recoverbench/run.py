@@ -47,29 +47,33 @@ def injection_time(u, fault_type):
 
 
 def metrics(g, t_inj):
-    a = g[g.stat_arming_state == 2]
+    a = g[g.stat_arming_state == 2].copy()
+    z0 = a.gt_z.iloc[0]
+    a["alt"] = z0 - a.gt_z
     out = {"armed_sim_s": float(a.t.max() - a.t.min()),
-           "min_alt_m": float((-a.gt_z).min()),
-           "end_alt_m": float(-a.gt_z.iloc[-1]),
+           "max_alt_m": float(a.alt.max()),
+           "end_alt_m": float(a.alt.iloc[-1]),
            "end_offset_m": float(np.hypot(a.gt_x.iloc[-1] - a.gt_x.iloc[0],
                                           a.gt_y.iloc[-1] - a.gt_y.iloc[0]))}
     if t_inj is None:
         return out
-    landed = a.land_landed.fillna(0).astype(float) > 0.5
-    la = a[landed & (a.t_abs > t_inj)]
-    if len(la):
-        t_land = float(la.t_abs.iloc[0])
-        out["time_to_safe_s"] = t_land - t_inj
-        w = a[(a.t_abs >= t_land - 2.0) & (a.t_abs <= t_land)]
-        out["impact_speed_ms"] = float(w.gt_vz.abs().max())
-        out["crash"] = bool(out["impact_speed_ms"] > 3.0)
-    else:
-        out["time_to_safe_s"] = None
-        out["crash"] = None
     post = a[a.t_abs >= t_inj]
-    if "batt_current_a" in post and len(post) > 1:
-        p = (post.batt_voltage_v * post.batt_current_a).fillna(0)
-        out["energy_wh"] = float(p.sum() * 0.05 / 3600.0)
+    if len(post) < 2:
+        return out
+    out["alt_at_fault_m"] = float(post.alt.iloc[0])
+    out["peak_down_ms"] = float(post.gt_vz.max())
+    down = post[post.alt < 1.0]
+    out["reached_ground"] = bool(len(down))
+    if len(down):
+        t_td = float(down.t_abs.iloc[0])
+        out["time_to_ground_s"] = t_td - t_inj
+        w = a[(a.t_abs >= t_td - 1.5) & (a.t_abs <= t_td)]
+        out["impact_speed_ms"] = float(w.gt_vz.abs().max())
+        out["crash"] = bool(out["impact_speed_ms"] > 3.0 or out["peak_down_ms"] > 5.0)
+    else:
+        out["time_to_ground_s"] = None
+        out["impact_speed_ms"] = None
+        out["crash"] = None
     return out
 
 
