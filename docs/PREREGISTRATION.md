@@ -38,3 +38,11 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 - Paired seeds make Wilcoxon signed-rank the primary continuous test; Mann-Whitney is reported alongside.
 - S2 (land now) currently uses a fixed 1.0 s detection delay as a placeholder. Strategy comparisons are not final until S2 and S3 share one detector.
 - Energy is not reported: the SITL battery model is time-based, not load-based.
+
+## Battery fault (registered 2026-12-22, before any battery grid run)
+- Injection: at t_inject, set SIM_BAT_DRAIN = D and SIM_BAT_MIN_PCT = 0. Battery then falls at about 100/D %/s from ~50%. The SITL battery is a clock (fixed -1 A, no load model).
+- Severity levels: D in {150, 300, 600} s (time to empty from 50%: 75, 150, 300 s).
+- Primary outcome: brownout = airborne (alt > 1 m) when battery reaches 0%. Secondary: crash (impact > 3 m/s), margin = (time battery reaches 0%) - (touchdown time), landing distance from nearest safe zone.
+- Strategies: S1 native (COM_LOW_BAT_ACT=3, default), S2 land now, S3 supervisor. S2 and S3 use ONE shared battery-drain detector, to be fixed before any grid run.
+- Prediction from a single probe (to be tested, not a result): native browns out at D=150 and D=300 and is borderline at D=600; early-landing strategies succeed at all three.
+- Known limit: PX4 lands from 5% with ~26 s needed from 30 m, so a brownout for native is a consequence of PX4's emergency threshold and reserve assumptions, not a software bug.
