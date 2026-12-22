@@ -3,3 +3,6 @@ sim:
 
 test:
 	pytest -q
+
+nominal:
+	python src/recoverbench/batch.py --n 30
