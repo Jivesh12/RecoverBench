@@ -31,3 +31,10 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 
 ## Deviations
 (none yet)
+
+## Amendments (made after seeing the first 30-seed GPS-loss grid, 2026-12-22)
+- Crash = impact speed > 3 m/s only. An interim rule that also counted peak descent > 5 m/s was tried and reverted: it flagged soft landings (0.67 m/s impact).
+- `hard_descent` (peak downward speed > 5 m/s) is reported as a secondary metric.
+- Paired seeds make Wilcoxon signed-rank the primary continuous test; Mann-Whitney is reported alongside.
+- S2 (land now) currently uses a fixed 1.0 s detection delay as a placeholder. Strategy comparisons are not final until S2 and S3 share one detector.
+- Energy is not reported: the SITL battery model is time-based, not load-based.

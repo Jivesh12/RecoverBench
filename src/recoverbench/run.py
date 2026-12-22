@@ -62,6 +62,7 @@ def metrics(g, t_inj):
         return out
     out["alt_at_fault_m"] = float(post.alt.iloc[0])
     out["peak_down_ms"] = float(post.gt_vz.max())
+    out["hard_descent"] = bool(out["peak_down_ms"] > 5.0)
     down = post[post.alt < 1.0]
     out["reached_ground"] = bool(len(down))
     if len(down):
@@ -69,7 +70,7 @@ def metrics(g, t_inj):
         out["time_to_ground_s"] = t_td - t_inj
         w = a[(a.t_abs >= t_td - 1.5) & (a.t_abs <= t_td)]
         out["impact_speed_ms"] = float(w.gt_vz.abs().max())
-        out["crash"] = bool(out["impact_speed_ms"] > 3.0 or out["peak_down_ms"] > 5.0)
+        out["crash"] = bool(out["impact_speed_ms"] > 3.0)
     else:
         out["time_to_ground_s"] = None
         out["impact_speed_ms"] = None

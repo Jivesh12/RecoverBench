@@ -45,6 +45,10 @@ p_f = stats.binomtest(b, b + c, 0.5).pvalue if b + c else 1.0
 pvals["failure (exact McNemar)"] = p_f
 print(f"discordant seeds: {A} fails only={b}, {B} fails only={c}\n")
 
+if "hard_descent" in df:
+    h = df.groupby("strategy")["hard_descent"].apply(lambda x: x.astype(str).eq("True").sum())
+    print("hard descent (>5 m/s peak, secondary):", h.to_dict(), "\n")
+
 # continuous metric among seeds where both completed
 t = wide("time_to_ground_s").dropna()
 d = (t[A] - t[B]).to_numpy()
