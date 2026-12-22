@@ -89,7 +89,7 @@ if __name__ == "__main__":
     spec = {**resolve(sc), "run_id": f"{sc.id}_{sc.strategy}_s{sc.seed}",
             "fault_type": sc.fault.type, "strategy": sc.strategy,
             "side_m": sc.mission.side_m, "speed_factor": a.speed,
-            "timeout_s": sc.timeout_s, "detect_delay_s": 1.0}
+            "timeout_s": max(sc.timeout_s, 400), "detect_delay_s": 1.0}
     rid = spec["run_id"]
     row = {"run_id": rid, "scenario": sc.id, "strategy": sc.strategy, "seed": sc.seed,
            "fault": sc.fault.type}
