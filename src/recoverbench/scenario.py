@@ -15,6 +15,7 @@ class Fault(BaseModel):
     type: Literal["none", "gps_loss", "gps_degraded", "mag_fault", "baro_fault",
                   "battery_sag", "motor_loss", "datalink_loss", "wind_gust"]
     severity: float = Field(1.0, ge=0.0, le=1.0)
+    drain_s: float = 300.0  # battery_sag: seconds from full to empty
     t_inject_s: tuple[float, float] = (20.0, 40.0)
 
 

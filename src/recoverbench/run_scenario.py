@@ -33,7 +33,7 @@ async def fault_task(drone, s, spec, ev, t0, mission):
     ev["inject_wall"] = time.monotonic() - t0
     if spec["fault_type"] != "none":
         try:
-            await PX4Injector().inject(drone, spec["fault_type"])
+            await PX4Injector().inject(drone, spec["fault_type"], spec.get("drain_s"))
         except Exception as exc:
             ev["inject_error"] = repr(exc)
     if spec["strategy"] == "land_now":

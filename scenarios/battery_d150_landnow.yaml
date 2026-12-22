@@ -1,0 +1,22 @@
+id: battery_d150_01
+autopilot: px4
+seed: 1
+mission:
+  altitude_m:
+  - 25
+  - 40
+  speed_ms:
+  - 4
+  - 6
+fault:
+  type: battery_sag
+  severity: 1.0
+  t_inject_s:
+  - 20
+  - 40
+  drain_s: 150.0
+wind:
+  speed_ms:
+  - 0
+  - 5
+strategy: land_now

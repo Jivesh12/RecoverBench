@@ -11,11 +11,14 @@ def boot_env(fault_type):
 
 
 class PX4Injector:
-    async def inject(self, drone, fault_type):
+    async def inject(self, drone, fault_type, drain_s=None):
         if fault_type == "gps_loss":
             await drone.param.set_param_int("EKF2_GPS_CTRL", 0)
         elif fault_type == "motor_loss":
             await drone.failure.inject(FailureUnit.SYSTEM_MOTOR, FailureType.OFF, 1)
+        elif fault_type == "battery_sag":
+            await drone.param.set_param_float("SIM_BAT_DRAIN", float(drain_s or 300.0))
+            await drone.param.set_param_float("SIM_BAT_MIN_PCT", 0.0)
         else:
             raise NotImplementedError(f"PX4 injection for {fault_type}")
 

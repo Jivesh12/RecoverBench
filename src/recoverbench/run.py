@@ -33,6 +33,11 @@ def start_sim(speed, env):
 
 
 def injection_time(u, fault_type):
+    if fault_type == "battery_sag":
+        for ts, k, v in u.changed_parameters:
+            if k == "SIM_BAT_MIN_PCT" and float(v) == 0.0:
+                return ts * 1e-6
+        return None
     if fault_type == "gps_loss":
         for ts, name, val in u.changed_parameters:
             if name == "EKF2_GPS_CTRL" and val == 0:
@@ -63,6 +68,15 @@ def metrics(g, t_inj):
     out["alt_at_fault_m"] = float(post.alt.iloc[0])
     out["peak_down_ms"] = float(post.gt_vz.max())
     out["hard_descent"] = bool(out["peak_down_ms"] > 5.0)
+    out["brownout"] = False
+    out["t_empty_after_fault_s"] = None
+    if "batt_remaining" in post:
+        e = post[post.batt_remaining <= 0.005]
+        if len(e):
+            t_e = float(e.t_abs.iloc[0])
+            out["t_empty_after_fault_s"] = t_e - t_inj
+            out["alt_at_empty_m"] = float(post[post.t_abs <= t_e].alt.iloc[-1])
+            out["brownout"] = bool(out["alt_at_empty_m"] > 1.0)
     down = post[post.alt < 1.0]
     out["reached_ground"] = bool(len(down))
     if len(down):
@@ -87,7 +101,7 @@ if __name__ == "__main__":
 
     sc = load(a.scenario)
     spec = {**resolve(sc), "run_id": f"{sc.id}_{sc.strategy}_s{sc.seed}",
-            "fault_type": sc.fault.type, "strategy": sc.strategy,
+            "fault_type": sc.fault.type, "drain_s": sc.fault.drain_s, "strategy": sc.strategy,
             "side_m": sc.mission.side_m, "speed_factor": a.speed,
             "timeout_s": max(sc.timeout_s, 400), "detect_delay_s": 1.0}
     rid = spec["run_id"]
