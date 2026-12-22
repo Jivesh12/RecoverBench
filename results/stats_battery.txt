@@ -1,0 +1,23 @@
+
+== battery_d120_01  (paired seeds: brownout n=1, margin n=1)
+  brownout native   : 1/1  (Wilson 95% 0.21-1.00)
+  brownout land_now : 0/1  (Wilson 95% 0.00-0.79)
+  margin  native -18.6  land_now 33.0 s | paired diff (land_now-native) 51.6 s, bootstrap 95% CI [51.6, 51.6]
+
+== battery_d150_01  (paired seeds: brownout n=1, margin n=1)
+  brownout native   : 1/1  (Wilson 95% 0.21-1.00)
+  brownout land_now : 0/1  (Wilson 95% 0.00-0.79)
+  margin  native -3.2  land_now 48.2 s | paired diff (land_now-native) 51.4 s, bootstrap 95% CI [51.4, 51.4]
+
+== battery_d90_01  (paired seeds: brownout n=1, margin n=1)
+  brownout native   : 1/1  (Wilson 95% 0.21-1.00)
+  brownout land_now : 0/1  (Wilson 95% 0.00-0.79)
+  margin  native -25.3  land_now 17.9 s | paired diff (land_now-native) 43.2 s, bootstrap 95% CI [43.2, 43.2]
+
+Holm-adjusted p (raw -> adjusted):
+  battery_d120_01 brownout (McNemar): 1 -> 1
+  battery_d120_01 margin (Wilcoxon): 1 -> 1
+  battery_d150_01 brownout (McNemar): 1 -> 1
+  battery_d150_01 margin (Wilcoxon): 1 -> 1
+  battery_d90_01 brownout (McNemar): 1 -> 1
+  battery_d90_01 margin (Wilcoxon): 1 -> 1
