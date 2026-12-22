@@ -1,4 +1,4 @@
-id: battery_d600_01
+id: battery_d90_01
 autopilot: px4
 seed: 1
 mission:
@@ -14,9 +14,9 @@ fault:
   t_inject_s:
   - 20
   - 40
-  drain_s: 600.0
+  drain_s: 90.0
 wind:
   speed_ms:
   - 0
   - 5
-strategy: land_now
+strategy: native

@@ -46,3 +46,9 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 - Strategies: S1 native (COM_LOW_BAT_ACT=3, default), S2 land now, S3 supervisor. S2 and S3 use ONE shared battery-drain detector, to be fixed before any grid run.
 - Prediction from a single probe (to be tested, not a result): native browns out at D=150 and D=300 and is borderline at D=600; early-landing strategies succeed at all three.
 - Known limit: PX4 lands from 5% with ~26 s needed from 30 m, so a brownout for native is a consequence of PX4's emergency threshold and reserve assumptions, not a software bug.
+
+### Battery amendment (2026-12-22, after a 6-run, seed-1 pilot; before any multi-seed battery run)
+- The first prediction was wrong for D=300 and D=600: native completed its ~76 s mission and landed normally before the battery reached PX4's critical threshold, so those levels cannot discriminate strategies. They are dropped.
+- Revised levels: D in {90, 120, 150} s. Chosen after the pilot, not from a prior power calculation.
+- Added primary continuous outcome: margin = (time battery reaches 0%) - (touchdown time); negative = brownout.
+- Validity note: battery effects depend on the remaining mission time (~76 s after the fault); a longer mission would make slower drains relevant.

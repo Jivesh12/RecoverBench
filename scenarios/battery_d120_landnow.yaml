@@ -1,4 +1,4 @@
-id: battery_d300_01
+id: battery_d120_01
 autopilot: px4
 seed: 1
 mission:
@@ -14,7 +14,7 @@ fault:
   t_inject_s:
   - 20
   - 40
-  drain_s: 300.0
+  drain_s: 120.0
 wind:
   speed_ms:
   - 0
