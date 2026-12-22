@@ -1,0 +1,114 @@
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from pyulog import ULog
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src" / "recoverbench"))
+from batch import LOGDIR, sh  # noqa: E402
+from faults import boot_env  # noqa: E402
+from scenario import load, resolve  # noqa: E402
+from ulog_to_parquet import convert  # noqa: E402
+
+
+def start_sim(speed, env):
+    sh(["docker", "rm", "-f", "px4"], check=False)
+    cmd = ["docker", "run", "-dit", "--name", "px4", "-e", f"PX4_SIM_SPEED_FACTOR={speed}"]
+    for key, val in env.items():
+        cmd += ["-e", f"{key}={val}"]
+    cmd += ["-v", f"{ROOT}:/work", "rb-sim", "bash", "-c",
+            "cd /px4 && make px4_sitl gz_x500"]
+    sh(cmd)
+    t0 = time.time()
+    while time.time() - t0 < 180:
+        r = sh(["docker", "logs", "px4"], check=False)
+        if "Startup script returned successfully" in (r.stdout + r.stderr):
+            return
+        time.sleep(2)
+    raise TimeoutError("simulator did not start")
+
+
+def injection_time(u, fault_type):
+    if fault_type == "gps_loss":
+        for ts, name, val in u.changed_parameters:
+            if name == "EKF2_GPS_CTRL" and val == 0:
+                return ts / 1e6
+        return None
+    for d in u.data_list:
+        if d.name == "vehicle_command":
+            idx = np.where(d.data["command"] == 420)[0]
+            if len(idx):
+                return d.data["timestamp"][idx[0]] / 1e6
+    return None
+
+
+def metrics(g, t_inj):
+    a = g[g.stat_arming_state == 2]
+    out = {"armed_sim_s": float(a.t.max() - a.t.min()),
+           "min_alt_m": float((-a.gt_z).min()),
+           "end_alt_m": float(-a.gt_z.iloc[-1]),
+           "end_offset_m": float(np.hypot(a.gt_x.iloc[-1] - a.gt_x.iloc[0],
+                                          a.gt_y.iloc[-1] - a.gt_y.iloc[0]))}
+    if t_inj is None:
+        return out
+    landed = a.land_landed.fillna(0).astype(float) > 0.5
+    la = a[landed & (a.t_abs > t_inj)]
+    if len(la):
+        t_land = float(la.t_abs.iloc[0])
+        out["time_to_safe_s"] = t_land - t_inj
+        w = a[(a.t_abs >= t_land - 2.0) & (a.t_abs <= t_land)]
+        out["impact_speed_ms"] = float(w.gt_vz.abs().max())
+        out["crash"] = bool(out["impact_speed_ms"] > 3.0)
+    else:
+        out["time_to_safe_s"] = None
+        out["crash"] = None
+    post = a[a.t_abs >= t_inj]
+    if "batt_current_a" in post and len(post) > 1:
+        p = (post.batt_voltage_v * post.batt_current_a).fillna(0)
+        out["energy_wh"] = float(p.sum() * 0.05 / 3600.0)
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("scenario")
+    ap.add_argument("--speed", type=int, default=4)
+    ap.add_argument("--keep-ulog", action="store_true")
+    a = ap.parse_args()
+
+    sc = load(a.scenario)
+    spec = {**resolve(sc), "run_id": f"{sc.id}_{sc.strategy}_s{sc.seed}",
+            "fault_type": sc.fault.type, "strategy": sc.strategy,
+            "side_m": sc.mission.side_m, "speed_factor": a.speed,
+            "timeout_s": sc.timeout_s, "detect_delay_s": 1.0}
+    rid = spec["run_id"]
+    row = {"run_id": rid, "scenario": sc.id, "strategy": sc.strategy, "seed": sc.seed,
+           "fault": sc.fault.type}
+    try:
+        start_sim(a.speed, boot_env(sc.fault.type))
+        r = sh(["docker", "exec", "px4", "python3", "/work/src/recoverbench/run_scenario.py",
+                "--spec", json.dumps(spec)], check=False)
+        line = [x for x in r.stdout.splitlines() if x.startswith("RESULT ")]
+        row.update(json.loads(line[-1][7:]) if line else {"result": "no RESULT line",
+                                                          "stderr": r.stderr[-400:]})
+        ulg = sh(["docker", "exec", "px4", "sh", "-c",
+                  f"ls -t {LOGDIR}/*/*.ulg | head -1"]).stdout.strip()
+        local = ROOT / "data" / "ulog" / f"{rid}.ulg"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        sh(["docker", "cp", f"px4:{ulg}", str(local)])
+        g = convert(str(local), str(ROOT / "data" / "runs" / f"{rid}_ulog.parquet"))
+        t_inj = injection_time(ULog(str(local)), sc.fault.type)
+        row["t_inj_sim"] = t_inj
+        row.update(metrics(g, t_inj))
+        if not a.keep_ulog:
+            local.unlink()
+    except Exception as exc:
+        row["error"] = repr(exc)
+    finally:
+        sh(["docker", "rm", "-f", "px4"], check=False)
+    (ROOT / "data" / "runs" / f"{rid}_metrics.json").write_text(json.dumps(row, indent=2))
+    print(json.dumps(row, indent=2))

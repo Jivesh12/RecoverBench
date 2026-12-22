@@ -33,6 +33,7 @@ def convert(ulg_path, out_path, hz=20):
             continue
         df = df.rename(columns={c: f"{k}_{c}" for c in df.columns if c != "t"})
         grid = pd.merge_asof(grid, df, on="t", direction="backward")
+    grid["t_abs"] = grid["t"]
     grid["t"] -= grid["t"].iloc[0]
     grid.to_parquet(out_path)
     return grid
