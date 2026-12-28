@@ -1,23 +1,23 @@
 
-== battery_d120_01  (paired seeds: brownout n=30, margin n=29)
+== battery_d120_01  (paired seeds: brownout n=30, margin n=30)
   brownout native   : 30/30  (Wilson 95% 0.89-1.00)
   brownout land_now : 0/30  (Wilson 95% 0.00-0.11)
-  margin  native -19.5  land_now 32.7 s | paired diff (land_now-native) 52.3 s, bootstrap 95% CI [50.0, 54.3]
+  margin  native -19.6  land_now 32.8 s | paired diff (land_now-native) 52.4 s, bootstrap 95% CI [50.2, 54.4]
 
-== battery_d150_01  (paired seeds: brownout n=30, margin n=29)
-  brownout native   : 23/30  (Wilson 95% 0.59-0.88)
+== battery_d150_01  (paired seeds: brownout n=30, margin n=30)
+  brownout native   : 24/30  (Wilson 95% 0.63-0.90)
   brownout land_now : 0/30  (Wilson 95% 0.00-0.11)
-  margin  native -7.5  land_now 47.9 s | paired diff (land_now-native) 55.4 s, bootstrap 95% CI [51.7, 58.9]
+  margin  native -7.7  land_now 48.0 s | paired diff (land_now-native) 55.7 s, bootstrap 95% CI [52.1, 59.2]
 
-== battery_d90_01  (paired seeds: brownout n=30, margin n=29)
+== battery_d90_01  (paired seeds: brownout n=30, margin n=30)
   brownout native   : 30/30  (Wilson 95% 0.89-1.00)
   brownout land_now : 0/30  (Wilson 95% 0.00-0.11)
-  margin  native -27.4  land_now 17.5 s | paired diff (land_now-native) 44.9 s, bootstrap 95% CI [42.8, 47.5]
+  margin  native -27.2  land_now 17.7 s | paired diff (land_now-native) 44.9 s, bootstrap 95% CI [42.8, 47.4]
 
 Holm-adjusted p (raw -> adjusted):
   battery_d120_01 brownout (McNemar): 1.86e-09 -> 1.12e-08
+  battery_d120_01 margin (Wilcoxon): 1.86e-09 -> 1.12e-08
+  battery_d150_01 margin (Wilcoxon): 1.86e-09 -> 1.12e-08
   battery_d90_01 brownout (McNemar): 1.86e-09 -> 1.12e-08
-  battery_d120_01 margin (Wilcoxon): 3.73e-09 -> 1.49e-08
-  battery_d150_01 margin (Wilcoxon): 3.73e-09 -> 1.49e-08
-  battery_d90_01 margin (Wilcoxon): 3.73e-09 -> 1.49e-08
-  battery_d150_01 brownout (McNemar): 2.38e-07 -> 2.38e-07
+  battery_d90_01 margin (Wilcoxon): 1.86e-09 -> 1.12e-08
+  battery_d150_01 brownout (McNemar): 1.19e-07 -> 1.19e-07

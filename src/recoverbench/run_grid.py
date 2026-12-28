@@ -23,12 +23,18 @@ def run_one(path, seed, tmp_dir):
     run_id = f"{s['id']}_{s['strategy']}_s{seed}"
     mj = ROOT / "data/runs" / f"{run_id}_metrics.json"
     if mj.exists():
-        return json.load(open(mj)), s, "cached"
+        cached = json.load(open(mj))
+        if "error" not in cached:
+            return cached, s, "cached"
+        mj.unlink()
     for attempt in (1, 2):
         p = subprocess.run([sys.executable, str(RUN), str(tmp)], cwd=ROOT,
                            capture_output=True, text=True)
         if mj.exists():
-            return json.load(open(mj)), s, "ran"
+            out = json.load(open(mj))
+            if "error" not in out or attempt == 2:
+                return out, s, "ran"
+            mj.unlink()
         print(f"  attempt {attempt} failed: {p.stderr.strip().splitlines()[-1:]}", flush=True)
         subprocess.run(["docker", "rm", "-f", "px4"], capture_output=True)
     return {"run_id": run_id, "result": "error"}, s, "error"

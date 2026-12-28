@@ -4,7 +4,8 @@ import numpy as np, pandas as pd
 from scipy import stats
 
 df = pd.read_csv(sys.argv[1])
-df["brownout"] = df["brownout"].astype(str).eq("True")
+df["brownout"] = df["brownout"].astype(str).map({"True": True, "False": False})
+df["brownout"] = df["brownout"].astype(object).where(df.result == "completed")
 df["D"] = df.scenario.str.extract(r"_d(\d+)_")[0].astype(float)
 t_empty = df.t_empty_after_fault_s.fillna(0.505 * df.D)   # fitted when battery not empty at touchdown
 df["margin_s"] = t_empty - df.time_to_ground_s
