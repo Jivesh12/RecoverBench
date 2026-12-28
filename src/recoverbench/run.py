@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "recoverbench"))
 from batch import LOGDIR, sh  # noqa: E402
 from faults import boot_env  # noqa: E402
+from hazards import layout_for, score  # noqa: E402
 from scenario import load, resolve  # noqa: E402
 from ulog_to_parquet import convert  # noqa: E402
 
@@ -92,6 +93,24 @@ def metrics(g, t_inj):
     return out
 
 
+def hazard_metrics(g, lay):
+    a = g[g.stat_arming_state == 2]
+    x = (a.gt_x - a.gt_x.iloc[0]).to_numpy()
+    y = (a.gt_y - a.gt_y.iloc[0]).to_numpy()
+    alt = (a.gt_z.iloc[0] - a.gt_z).to_numpy()
+    up = int(np.argmax(alt > 5.0)) if (alt > 5.0).any() else 0
+    after = alt[up:] < 1.0
+    k = up + int(np.argmax(after)) if after.any() else len(alt) - 1
+    return score(lay, list(zip(x, y)), (float(x[k]), float(y[k])))
+
+
+def finish_row(row, g, lay):
+    row.update(hazard_metrics(g, lay))
+    row["success"] = bool(row.get("result") == "completed" and not row.get("brownout")
+                          and not row.get("crash") and not row["touchdown_in_noland"]
+                          and not row["nofly_violation"])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario")
@@ -101,7 +120,7 @@ if __name__ == "__main__":
 
     sc = load(a.scenario)
     spec = {**resolve(sc), "run_id": f"{sc.id}_{sc.strategy}_s{sc.seed}",
-            "fault_type": sc.fault.type, "drain_s": sc.fault.drain_s, "strategy": sc.strategy,
+            "fault_type": sc.fault.type, "drain_s": sc.fault.drain_s, "seed": sc.seed, "strategy": sc.strategy,
             "side_m": sc.mission.side_m, "speed_factor": a.speed,
             "timeout_s": max(sc.timeout_s, 400), "detect_delay_s": 1.0}
     rid = spec["run_id"]
@@ -123,6 +142,7 @@ if __name__ == "__main__":
         t_inj = injection_time(ULog(str(local)), sc.fault.type)
         row["t_inj_sim"] = t_inj
         row.update(metrics(g, t_inj))
+        finish_row(row, g, layout_for(sc.seed, sc.mission.side_m))
         if not a.keep_ulog:
             local.unlink()
     except Exception as exc:

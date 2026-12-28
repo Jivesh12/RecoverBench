@@ -31,7 +31,7 @@ class Scenario(BaseModel):
     mission: Mission = Mission()
     fault: Fault
     wind: Wind = Wind()
-    strategy: Literal["native", "land_now", "supervisor"] = "native"
+    strategy: Literal["native", "land_now", "land_det", "divert_straight", "supervisor", "supervisor2", "supervisor3"] = "native"
     timeout_s: float = 300.0
 
 

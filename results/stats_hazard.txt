@@ -1,0 +1,58 @@
+=== completeness (expect 30 valid per cell) ===
+                    runs                                                                       valid                                                                strat_errors                                                            
+strategy divert_straight land_det land_now native supervisor supervisor2 supervisor3 divert_straight land_det land_now native supervisor supervisor2 supervisor3 divert_straight land_det land_now native supervisor supervisor2 supervisor3
+D                                                                                                                                                                                                                                           
+90                    30       30       30     30         30          30          30              30       30       30     30         30          30          30               0        0        0      0          0           0           0
+120                   30       30       30     30         30          30          30              30       30       30     30         30          30          30               0        0        0      0          0           0           0
+150                   30       30       30     30         30          30          30              30       30       30     30         30          30          30               0        0        0      0          1           0           0
+
+=== outcome rates per strategy (test seeds 1-30) ===
+  D        strategy  n  success           ci  brownout  noland  nofly  in_safe  dist_safe_m  t_ground_s
+ 90          native 30     0.00 [-0.00,0.11]      1.00    0.17    0.0     0.43         19.9        73.1
+ 90        land_now 30     0.73  [0.56,0.86]      0.00    0.27    0.0     0.13         55.5        27.8
+ 90        land_det 30     0.80  [0.63,0.90]      0.00    0.20    0.0     0.07         57.1        29.0
+ 90 divert_straight 30     0.40  [0.25,0.58]      0.60    0.00    0.0     1.00          0.0        48.1
+ 90      supervisor 30     0.73  [0.56,0.86]      0.07    0.20    0.0     0.20         57.1        34.9
+ 90     supervisor2 30     0.90  [0.74,0.97]      0.00    0.10    0.0     0.47         46.3        33.8
+ 90     supervisor3 30     0.93  [0.79,0.98]      0.00    0.07    0.0     0.43         44.4        33.8
+120          native 30     0.00 [-0.00,0.11]      1.00    0.00    0.0     0.73          7.0        80.2
+120        land_now 30     0.73  [0.56,0.86]      0.00    0.27    0.0     0.13         55.3        27.8
+120        land_det 30     0.77  [0.59,0.88]      0.00    0.23    0.0     0.07         58.0        29.1
+120 divert_straight 30     0.90  [0.74,0.97]      0.10    0.00    0.0     1.00          0.0        46.9
+120      supervisor 30     0.83  [0.66,0.93]      0.13    0.03    0.0     0.73         20.7        46.2
+120     supervisor2 30     1.00  [0.89,1.00]      0.00    0.00    0.0     1.00          0.0        38.9
+120     supervisor3 30     1.00  [0.89,1.00]      0.00    0.00    0.0     0.93          4.7        38.4
+150          native 30     0.20  [0.10,0.37]      0.80    0.00    0.0     0.97          0.6        83.1
+150        land_now 30     0.73  [0.56,0.86]      0.00    0.27    0.0     0.13         55.4        27.7
+150        land_det 30     0.70  [0.52,0.83]      0.00    0.30    0.0     0.07         57.3        29.0
+150 divert_straight 30     1.00  [0.89,1.00]      0.00    0.00    0.0     1.00          0.0        46.5
+150      supervisor 30     0.97  [0.83,0.99]      0.00    0.00    0.0     0.87         16.5        46.9
+150     supervisor2 30     1.00  [0.89,1.00]      0.00    0.00    0.0     1.00          0.0        39.0
+150     supervisor3 30     1.00  [0.89,1.00]      0.00    0.00    0.0     1.00          0.0        39.2
+
+=== supervisor3 decisions (divert_kind; None = land in place) ===
+kind  escape  land_now  safe
+D                           
+90         2        15    13
+120        0         2    28
+150        0         0    30
+
+=== paired success differences (a minus b), exact McNemar, paired-bootstrap CI ===
+  D           a               b  n  a_only  b_only  diff_pp         ci_pp       p  p_holm
+ 90 supervisor3          native 30      28       0     93.3  [83.3,100.0] 7.5e-09   1e-07
+ 90 supervisor3        land_det 30       5       1     13.3    [0.0,30.0]    0.22       1
+ 90 supervisor3 divert_straight 30      16       0     53.3   [36.7,70.0] 3.1e-05 0.00037
+ 90 supervisor3     supervisor2 30       2       1      3.3   [-6.7,16.7]       1       1
+ 90 supervisor2      supervisor 30       5       0     16.7    [3.3,30.0]   0.062    0.56
+120 supervisor3          native 30      30       0    100.0 [100.0,100.0] 1.9e-09 2.8e-08
+120 supervisor3        land_det 30       7       0     23.3   [10.0,40.0]   0.016    0.16
+120 supervisor3 divert_straight 30       3       0     10.0    [0.0,20.0]    0.25       1
+120 supervisor3     supervisor2 30       0       0      0.0     [0.0,0.0]       1       1
+120 supervisor2      supervisor 30       5       0     16.7    [3.3,30.0]   0.062    0.56
+150 supervisor3          native 30      24       0     80.0   [66.6,93.3] 1.2e-07 1.5e-06
+150 supervisor3        land_det 30       9       0     30.0   [13.3,46.7]  0.0039   0.043
+150 supervisor3 divert_straight 30       0       0      0.0     [0.0,0.0]       1       1
+150 supervisor3     supervisor2 30       0       0      0.0     [0.0,0.0]       1       1
+150 supervisor2      supervisor 30       1       0      3.3    [0.0,10.0]       1       1
+
+(a_only = seeds where a succeeded and b failed; Holm over all comparisons shown.)

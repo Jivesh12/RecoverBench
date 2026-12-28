@@ -62,3 +62,26 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 - S2, S2b and S3 share one battery detector, fixed before the grid is run.
 - Planned sensitivity: no-land coverage at 3 densities (about 10%, 20%, 35% of the 150 m disc). Parameters above may change before any grid run, with a dated amendment.
 - Known limit: hazards are virtual; the simulator itself never penalises touching down on them.
+
+### Supervisor development vs test seeds (registered 2026-12-28)
+- First smoke run (seed 1, D=120): supervisor diverted but browned out; its time-to-empty estimate (from whole-percent battery readings) was too optimistic, and the fixed 5 s margin was too small.
+- Any tuning of the supervisor (safety factor, margin, estimation window) uses DEVELOPMENT seeds 101-110 only. TEST seeds 1-30 are reserved for the final grid, run once, after the supervisor is frozen and its parameters are recorded here.
+
+### Supervisor development vs test seeds (registered 2026-12-28)
+- First smoke run (seed 1, D=120): supervisor diverted but browned out; its time-to-empty estimate (from whole-percent battery readings) was too optimistic, and the fixed 5 s margin was too small.
+- Any tuning of the supervisor (safety factor, margin, estimation window) uses DEVELOPMENT seeds 101-110 only. TEST seeds 1-30 are reserved for the final grid, run once, after the supervisor is frozen and its parameters are recorded here.
+
+### S3 v2 (registered 2026-12-28, from development seeds 101-110 only)
+- Dev finding: v1 time-to-empty estimate is unbiased (ratio 1.0) with +/-10-20% noise and a worst case +30%; at D=90 it can almost never divert because flight and descent add up.
+- `supervisor2`: time-to-empty is multiplied by 0.75, then a 5 s margin is subtracted; the vehicle descends to 8 m while flying the planned path, then lands. Parameters frozen here.
+- `supervisor` (v1) is kept as an ablation. Both run once on TEST seeds 1-30 after this entry; no further tuning.
+
+### S3 final = supervisor3 (registered 2026-12-28, development seeds 101-110 only so far)
+- `supervisor3` = `supervisor2` plus the fallback in the originally registered S3 ("else best reachable non-hazard point"): if no safe target fits the time budget and the vehicle is over a no-land zone, fly to the nearest point just outside it (radial exit, A* around no-fly), else land now.
+- `supervisor` (v1) and `supervisor2` are kept as ablations. All three run once on TEST seeds 1-30 after this entry; no further tuning.
+
+### Test-grid execution record (2026-12-29)
+- Executed once on test seeds 1-30: land_det, divert_straight, supervisor, supervisor2, supervisor3 at D=90/120/150 (450 runs). No tuning after seeing results.
+- native and land_now were rescored against the hazard layer from saved ULog parquets; the rescoring procedure reproduced 90/90 stored land_det hazard outcomes before being applied.
+- Disclosed: one supervisor (v1) run (D=150, seed 27) ended with a MAVSDK land() rejection after diverting; counted as failure, not rerun.
+- Primary comparisons: supervisor3 vs native and vs land_det (paired, exact McNemar, bootstrap CI, Holm over 15 comparisons). Others are ablations.
