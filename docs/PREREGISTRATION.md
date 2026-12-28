@@ -52,3 +52,13 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 - Revised levels: D in {90, 120, 150} s. Chosen after the pilot, not from a prior power calculation.
 - Added primary continuous outcome: margin = (time battery reaches 0%) - (touchdown time); negative = brownout.
 - Validity note: battery effects depend on the remaining mission time (~76 s after the fault); a longer mission would make slower drains relevant.
+
+## Hazard layer and success outcome (registered 2026-12-28, before any S3 or hazard run)
+- Virtual layer in local NE metres (origin = arm point); Gazebo world unchanged. Layout is drawn from the scenario seed, independent of strategy, so strategies are paired.
+- Per scenario: 6 no-land discs (radius 25-45 m), 2 no-fly discs (radius 20-40 m, all altitudes), 3 safe discs (radius 15 m), plus a home pad (radius 15 m). All centres uniform within 150 m of home; safe discs and the home pad must not overlap hazards.
+- Violations: touchdown inside a no-land disc; any track sample inside a no-fly disc.
+- Primary outcome: success = no brownout AND no crash (impact <= 3 m/s) AND no violation.
+- Strategies: S1 native, S2 land now (ignores the map), S2b divert straight to nearest safe disc (ignores no-fly), S3 supervisor (A* around no-fly zones to a reachable safe disc, else best reachable non-hazard point).
+- S2, S2b and S3 share one battery detector, fixed before the grid is run.
+- Planned sensitivity: no-land coverage at 3 densities (about 10%, 20%, 35% of the 150 m disc). Parameters above may change before any grid run, with a dated amendment.
+- Known limit: hazards are virtual; the simulator itself never penalises touching down on them.
