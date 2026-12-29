@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 import pandas as pd  # noqa: E402
 from recoverbench.scenario import load, resolve  # noqa: E402
+from recoverbench.run import metrics, finish_row, layout_for  # noqa: E402
+
+J = lambda o: o.item() if hasattr(o, 'item') else str(o)  # noqa: E731  (numpy -> json)
 
 
 def sh(cmd, check=True):
@@ -62,10 +65,22 @@ if __name__ == "__main__":
         sh(["docker", "cp", f"ap:{binpath}", str(ROOT / "data" / "aplog" / f"{rid}.BIN")])
         sh(["docker", "exec", "ap", "python3", "/work/analysis/ap_log_to_parquet.py", binpath,
             f"/work/data/runs/{rid}_ulog.parquet"])
-        row.update(summary(pd.read_parquet(ROOT / "data" / "runs" / f"{rid}_ulog.parquet")))
+        g = pd.read_parquet(ROOT / "data" / "runs" / f"{rid}_ulog.parquet")
+        row.update(summary(g))
+        sh(["docker", "exec", "ap", "python3", "/work/analysis/ap_log_meta.py", binpath,
+            f"/work/data/runs/{rid}_meta.json"])
+        meta = json.loads((ROOT / "data" / "runs" / f"{rid}_meta.json").read_text())
+        a_ = g[g.stat_arming_state == 2]
+        seg = (a_.index.to_series().diff().fillna(1) != 1).cumsum().values
+        g2 = g.loc[a_[seg == seg[-1]].index[0]:]
+        row.update(metrics(g2, meta["t_inj_log"]))
+        row["autopilot_took_over"] = meta["t_mode_change"] is not None
+        row["native_detect_s"] = ((meta["t_mode_change"] - meta["t_inj_log"])
+                                  if meta["t_mode_change"] and meta["t_inj_log"] else None)
+        finish_row(row, g2, layout_for(sc.seed, sc.mission.side_m))
     except Exception as exc:
         row["error"] = repr(exc)
     finally:
         sh(["docker", "rm", "-f", "ap"], check=False)
-    (ROOT / "data" / "runs" / f"{rid}_metrics.json").write_text(json.dumps(row, indent=2))
-    print(json.dumps(row, indent=2))
+    (ROOT / "data" / "runs" / f"{rid}_metrics.json").write_text(json.dumps(row, indent=2, default=J))
+    print(json.dumps(row, indent=2, default=J))
