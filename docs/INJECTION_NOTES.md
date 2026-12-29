@@ -19,3 +19,9 @@ Findings from manual tests (2026-12-22). The PX4 docs on `main` list more suppor
 
 ## Threats to validity
 - GPS loss is emulated at the estimator on PX4 but a native sensor fault on ArduPilot (SIM_ parameters), so the two are not identical faults.
+
+## ArduPilot recipes (from source, master as of 2026-12-29; recheck on the pinned release)
+- GPS loss: SIM_GPS1_ENABLE=0. Motor loss: SIM_ENGINE_FAIL=1 (bit 0 = motor 1). Baro: SIM_BARO_DISABLE=1.
+- Battery is load-based (current x dt from capacity, voltage sag = I x R). Fault = set SIM_BATT_CAP_AH small; maybe_reset refills from SIM_BATT_VOLTAGE at the new capacity. Time-to-empty depends on current draw, so levels are matched by measured time-to-empty, not by a clock constant.
+- Native battery failsafe ships as warn-only (FS_LOW_ACT=0, CRT disabled; LOW_VOLT 10.5 V, LOW_TIMER 10 s). Pre-register S1a (shipped) and S1b (configured RTL/land cascade).
+- Battery percent needs BATT_CAPACITY consistent with SIM_BATT_CAP_AH.
