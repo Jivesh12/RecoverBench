@@ -9,10 +9,13 @@ import pandas as pd
 from mavsdk import System
 
 from faults import PX4Injector
+from autopilot import get_adapter
 from nominal import horiz_dist, logger, ne_to_latlon, wait_until, watchers
 from hazards import layout_for
 from planner import path_length
 from supervisor import DrainDetector, decide
+
+STATE = {}  # holds the active autopilot adapter (set in run())
 
 
 async def fly_square(drone, s, spec, home):
@@ -104,7 +107,7 @@ async def fault_task(drone, s, spec, ev, t0, mission):
     ev["inject_wall"] = time.monotonic() - t0
     if spec["fault_type"] != "none":
         try:
-            await PX4Injector().inject(drone, spec["fault_type"], spec.get("drain_s"))
+            await STATE["adapter"].injector().inject(drone, spec["fault_type"], spec.get("drain_s"))
         except Exception as exc:
             ev["inject_error"] = repr(exc)
     if spec["strategy"] == "land_now":
@@ -119,14 +122,10 @@ async def fault_task(drone, s, spec, ev, t0, mission):
 
 async def run(spec):
     k = spec["speed_factor"]
+    ap = get_adapter(spec.get("autopilot", "px4"))
+    STATE["adapter"] = ap
     drone = System()
-    await drone.connect(system_address="udpin://0.0.0.0:14540")
-    async for st in drone.core.connection_state():
-        if st.is_connected:
-            break
-    async for h in drone.telemetry.health():
-        if h.is_global_position_ok and h.is_home_position_ok:
-            break
+    await ap.connect(drone)
 
     s, rows, ev = {}, [], {}
     t0 = time.monotonic()
@@ -137,13 +136,10 @@ async def run(spec):
     try:
         await wait_until(lambda: "lat" in s and "armed" in s, 20, "telemetry")
         home = (s["lat"], s["lon"], s["abs_alt"])
-        await drone.action.set_takeoff_altitude(spec["altitude_m"])
-        await drone.action.arm()
-        t_arm = time.monotonic()
-        await drone.action.takeoff()
+        t_arm = await ap.arm_and_takeoff(drone, spec)
         await wait_until(lambda: s["rel_alt"] > spec["altitude_m"] - 1.5, 60, "takeoff")
         ev["armed_seen"] = True
-        await drone.param.set_param_float("MPC_XY_CRUISE", spec["speed_ms"])
+        await ap.set_speed(drone, spec)
         t_start = time.monotonic()
         ev["mission_start_wall"] = t_start - t0
 

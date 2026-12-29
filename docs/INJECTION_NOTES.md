@@ -25,3 +25,4 @@ Findings from manual tests (2026-12-22). The PX4 docs on `main` list more suppor
 - Battery is load-based (current x dt from capacity, voltage sag = I x R). Fault = set SIM_BATT_CAP_AH small; maybe_reset refills from SIM_BATT_VOLTAGE at the new capacity. Time-to-empty depends on current draw, so levels are matched by measured time-to-empty, not by a clock constant.
 - Native battery failsafe ships as warn-only (FS_LOW_ACT=0, CRT disabled; LOW_VOLT 10.5 V, LOW_TIMER 10 s). Pre-register S1a (shipped) and S1b (configured RTL/land cascade).
 - Battery percent needs BATT_CAPACITY consistent with SIM_BATT_CAP_AH.
+- ArduCopter 4.7.3 param names (verified on the running sim): cruise speed is WP_SPD (m/s; WPNAV_SPEED no longer exists). Descent: WP_SPD_DN 1.5 m/s, LAND_SPD_MS 0.5 m/s final, climb WP_SPD_UP 2.5 m/s. The supervisor's landing-time constants were tuned on PX4 and must be re-measured on ArduPilot before strategy runs.
