@@ -1,0 +1,2 @@
+FROM rb-ap
+RUN python3 -m pip install --user "mavsdk<4" pandas pyarrow

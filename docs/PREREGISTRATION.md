@@ -85,3 +85,17 @@ Runs where the simulator itself crashes or times out are rerun with the same see
 - native and land_now were rescored against the hazard layer from saved ULog parquets; the rescoring procedure reproduced 90/90 stored land_det hazard outcomes before being applied.
 - Disclosed: one supervisor (v1) run (D=150, seed 27) ended with a MAVSDK land() rejection after diverting; counted as failure, not rerun.
 - Primary comparisons: supervisor3 vs native and vs land_det (paired, exact McNemar, bootstrap CI, Holm over 15 comparisons). Others are ablations.
+
+### ArduPilot battery fault design (2026-12-29, from probe runs; no strategy results seen)
+- Fault = reduce SIM_BATT_CAP_AH at injection (battery refills at the new small capacity). Probe: 0.6 Ah at ~29-38 A hover draw empties in ~65 s; voltage 12.15 -> 9.27 V, then collapses.
+- The autopilot's own battery percentage does not follow SIM_BATT_CAP_AH (it counts against BATT_CAPACITY=3300 mAh), so the ArduPilot detector uses voltage and current. Decision logic (diversion, planner, safety margins) is shared with PX4; only the time-to-empty estimator differs.
+- Levels: capacity ~ D/110 Ah (D=90/120/150 -> 0.82/1.09/1.36 Ah), to be calibrated on development seeds before any test-seed run.
+- Native baselines: S1a shipped defaults (warn only), S1b configured (low -> RTL, critical -> land).
+- Rejected: dropping SIM_BATT_VOLTAGE (slower, less controllable).
+
+### ArduPilot battery fault design (2026-12-29, from probe runs; no strategy results seen)
+- Fault = reduce SIM_BATT_CAP_AH at injection (battery refills at the new small capacity). Probe: 0.6 Ah at ~29-38 A hover draw empties in ~65 s; voltage 12.15 -> 9.27 V, then collapses.
+- The autopilot's own battery percentage does not follow SIM_BATT_CAP_AH (it counts against BATT_CAPACITY=3300 mAh), so the ArduPilot detector uses voltage and current. Decision logic (diversion, planner, safety margins) is shared with PX4; only the time-to-empty estimator differs.
+- Levels: capacity ~ D/110 Ah (D=90/120/150 -> 0.82/1.09/1.36 Ah), to be calibrated on development seeds before any test-seed run.
+- Native baselines: S1a shipped defaults (warn only), S1b configured (low -> RTL, critical -> land).
+- Rejected: dropping SIM_BATT_VOLTAGE (slower, less controllable).
